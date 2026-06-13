@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rayyan Kauchali — AI/ML Engineer & Data Scientist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0A0F1E;
+      --bg2:      #0F1629;
+      --card:     #1A2240;
+      --card2:    #1E2A4A;
+      --blue:     #3B82F6;
+      --cyan:     #67E8F9;
+      --purple:   #A78BFA;
+      --text:     #F0F4FF;
+      --muted:    #8899BB;
+      --border:   #2A3A5C;
+      --radius:   12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.1rem 6%;
+      background: rgba(10,15,30,0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.15rem;
+      color: var(--cyan);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.875rem; font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 0 6%; overflow: hidden;
+    }
+    #neural-canvas {
+      position: absolute; inset: 0; z-index: 0;
+      opacity: 0.45;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; color: var(--cyan);
+      letter-spacing: 0.15em; text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: inline-block;
+      width: 28px; height: 1px; background: var(--cyan);
+    }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 700; line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.4rem;
+    }
+    h1 .accent { color: var(--blue); }
+    h1 .accent2 { color: var(--cyan); }
+    .hero-desc {
+      font-size: 1.05rem; color: var(--muted);
+      max-width: 520px; margin-bottom: 2.2rem;
+      line-height: 1.7;
+    }
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .75rem 1.6rem;
+      border-radius: 8px; font-weight: 600;
+      font-size: 0.9rem; text-decoration: none;
+      transition: all .2s; cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--blue); color: #fff;
+    }
+    .btn-primary:hover { background: #2563EB; transform: translateY(-1px); }
+    .btn-outline {
+      border: 1px solid var(--border); color: var(--text);
+      background: transparent;
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .hero-stat-row {
+      display: flex; gap: 2.5rem; margin-top: 3rem;
+      padding-top: 2rem; border-top: 1px solid var(--border);
+    }
+    .hero-stat strong {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem; font-weight: 700;
+      color: var(--text); display: block;
+    }
+    .hero-stat span { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 6%; }
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; color: var(--cyan);
+      letter-spacing: .18em; text-transform: uppercase;
+      margin-bottom: .6rem;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 700; letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      color: var(--muted); max-width: 520px;
+      margin-bottom: 3rem; font-size: 0.95rem;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--bg2); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: start;
+    }
+    .about-text p { color: var(--muted); margin-bottom: 1rem; font-size: 0.96rem; line-height: 1.75; }
+    .about-links { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .chip {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .35rem .9rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; font-size: 0.78rem; color: var(--muted);
+      text-decoration: none; transition: all .2s;
+    }
+    .chip:hover { border-color: var(--blue); color: var(--blue); }
+    .exp-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+    }
+    .exp-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .75rem; }
+    .exp-role { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 1rem; }
+    .exp-company { color: var(--blue); font-size: 0.85rem; margin-top: .15rem; }
+    .exp-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; color: var(--muted);
+    }
+    .exp-bullets { list-style: none; margin-top: .5rem; }
+    .exp-bullets li {
+      color: var(--muted); font-size: 0.86rem; line-height: 1.6;
+      padding: .2rem 0; padding-left: 1rem; position: relative;
+    }
+    .exp-bullets li::before {
+      content: '▸'; position: absolute; left: 0; color: var(--cyan); font-size: .65rem; top: .4rem;
+    }
+
+    /* ── SKILLS ── */
+    #skills { background: var(--bg); }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+    .skill-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.4rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .skill-card:hover { border-color: var(--blue); transform: translateY(-3px); }
+    .skill-icon { font-size: 1.5rem; margin-bottom: .75rem; }
+    .skill-cat {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: .9rem; margin-bottom: .6rem;
+    }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; padding: .2rem .55rem;
+      background: rgba(59,130,246,0.12); color: var(--cyan);
+      border: 1px solid rgba(103,232,249,0.2);
+      border-radius: 4px;
+    }
+
+    /* ── PROJECTS ── */
+    #projects { background: var(--bg2); }
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+    .project-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.6rem;
+      display: flex; flex-direction: column;
+      transition: border-color .2s, transform .2s;
+    }
+    .project-card:hover { border-color: var(--cyan); transform: translateY(-4px); }
+    .project-badge {
+      display: inline-block; margin-bottom: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem; padding: .22rem .6rem;
+      border-radius: 4px; color: var(--bg);
+      font-weight: 500;
+    }
+    .badge-ml { background: var(--cyan); }
+    .badge-nlp { background: var(--purple); }
+    .badge-etl { background: #34D399; }
+    .badge-wip { background: #FBBF24; }
+    .project-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: 1.05rem; margin-bottom: .6rem;
+    }
+    .project-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.65; flex: 1; }
+    .project-stack { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1.2rem; }
+    .project-accent {
+      width: 3px; height: 3px; border-radius: 50%;
+      background: var(--blue); margin-right: .4rem;
+      display: inline-block; vertical-align: middle;
+    }
+
+    /* ── PUBLICATIONS ── */
+    #publications { background: var(--bg); }
+    .pub-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem;
+      display: flex; gap: 1.5rem; align-items: flex-start;
+      max-width: 780px;
+    }
+    .pub-icon {
+      flex-shrink: 0; width: 48px; height: 48px;
+      background: rgba(59,130,246,0.15);
+      border-radius: 10px; display: flex;
+      align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .pub-journal {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; color: var(--blue); margin-bottom: .35rem;
+    }
+    .pub-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: 1rem; margin-bottom: .5rem;
+    }
+    .pub-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.65; }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--bg2); text-align: center; }
+    .contact-inner { max-width: 560px; margin: 0 auto; }
+    .contact-email {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem; color: var(--cyan);
+      text-decoration: none; font-weight: 600;
+      display: block; margin: 1.5rem 0;
+    }
+    .contact-email:hover { text-decoration: underline; }
+    .social-row { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 2rem 6%;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.78rem;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--blue); }
+
+    /* ── FADE-IN ── */
+    .fade-in { opacity: 0; transform: translateY(22px); transition: opacity .55s ease, transform .55s ease; }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .nav-links { display: none; }
+      .hero-stat-row { gap: 1.5rem; }
+      .projects-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { opacity: 1; transform: none; transition: none; }
+      #neural-canvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">RK<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#publications">Research</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="neural-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">AI/ML Engineer &amp; Data Scientist</div>
+    <h1>
+      Building<br/>
+      <span class="accent">Intelligent</span><br/>
+      <span class="accent2">Systems</span>
+    </h1>
+    <p class="hero-desc">
+      Aspiring AI/ML Engineer with hands-on experience in deep learning, NLP, computer vision, and big data — turning research into production-ready solutions.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="mailto:rayyankauchali77@gmail.com" class="btn btn-outline">Get in Touch</a>
+    </div>
+    <div class="hero-stat-row">
+      <div class="hero-stat"><strong>98%</strong><span>IDTNet Accuracy</span></div>
+      <div class="hero-stat"><strong>3+</strong><span>Major AI Projects</span></div>
+      <div class="hero-stat"><strong>SAGE</strong><span>Published Research</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About Me</div>
+  <div class="about-grid">
+    <div class="about-text fade-in">
+      <h2 class="section-title">Rayyan Kauchali</h2>
+      <p>I'm a Data Science & Big Data Analytics master's student at MIT World Peace University, Pune, with a passion for building AI that solves real problems — from classifying brain tumors with 98% accuracy to automating resume screening for HR teams.</p>
+      <p>My work spans both the research and engineering sides of AI: I dive deep into architectures, compare models, and then build production-ready pipelines around them. I care about making systems that are accurate, explainable, and useful.</p>
+      <p>Currently exploring MLOps, Generative AI, and intelligent agent systems — always chasing the next hard problem.</p>
+      <div class="about-links">
+        <a href="https://linkedin.com/in/rayyankauchali" target="_blank" class="chip">🔗 LinkedIn</a>
+        <a href="https://github.com/rayyankauchali" target="_blank" class="chip">💻 GitHub</a>
+        <a href="mailto:rayyankauchali77@gmail.com" class="chip">✉ Email</a>
+        <a href="tel:+919921166545" class="chip">📞 +91 99211 66545</a>
+      </div>
+    </div>
+    <div class="fade-in">
+      <div class="exp-card">
+        <div class="exp-header">
+          <div>
+            <div class="exp-role">ETL Intern</div>
+            <div class="exp-company">PRGX Global, India</div>
+          </div>
+          <div class="exp-date">2024</div>
+        </div>
+        <ul class="exp-bullets">
+          <li>Designed schema creation for new DSNs to support structured data processing workflows.</li>
+          <li>Processed large-scale enterprise datasets and performed historical-to-scope transformations.</li>
+          <li>Built reject-fixing automation tasks to improve data quality and reduce manual effort.</li>
+        </ul>
+      </div>
+      <div style="margin-top:1rem;" class="exp-card">
+        <div class="exp-header">
+          <div>
+            <div class="exp-role">M.Sc. Data Science & Big Data Analytics</div>
+            <div class="exp-company">MIT World Peace University</div>
+          </div>
+          <div class="exp-date">2024–2026</div>
+        </div>
+        <div class="exp-header" style="margin-top:.5rem">
+          <div>
+            <div class="exp-role">B.Sc. Computer Science</div>
+            <div class="exp-company">MIT World Peace University</div>
+          </div>
+          <div class="exp-date">CGPA 8.85</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Technical Expertise</div>
+  <h2 class="section-title fade-in">Core Skills</h2>
+  <p class="section-sub fade-in">A full-stack AI skill set spanning research, engineering, and deployment.</p>
+  <div class="skills-grid">
+    <div class="skill-card fade-in">
+      <div class="skill-icon">🧠</div>
+      <div class="skill-cat">Machine Learning & AI</div>
+      <div class="skill-tags">
+        <span class="tag">Supervised Learning</span>
+        <span class="tag">Classification</span>
+        <span class="tag">Feature Engineering</span>
+        <span class="tag">Model Evaluation</span>
+        <span class="tag">Transfer Learning</span>
+        <span class="tag">AI Agents</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in">
+      <div class="skill-icon">👁</div>
+      <div class="skill-cat">Deep Learning & CV</div>
+      <div class="skill-tags">
+        <span class="tag">TensorFlow</span>
+        <span class="tag">Keras</span>
+        <span class="tag">CNN</span>
+        <span class="tag">VGG16</span>
+        <span class="tag">DenseNet</span>
+        <span class="tag">Vision Transformer</span>
+        <span class="tag">Computer Vision</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in">
+      <div class="skill-icon">📝</div>
+      <div class="skill-cat">NLP</div>
+      <div class="skill-tags">
+        <span class="tag">spaCy</span>
+        <span class="tag">Text Cleaning</span>
+        <span class="tag">Tokenization</span>
+        <span class="tag">Similarity Matching</span>
+        <span class="tag">ATS Scoring</span>
+        <span class="tag">LLM Feedback</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in">
+      <div class="skill-icon">⚡</div>
+      <div class="skill-cat">Big Data & Engineering</div>
+      <div class="skill-tags">
+        <span class="tag">Apache Spark</span>
+        <span class="tag">Spark RDDs</span>
+        <span class="tag">Trino</span>
+        <span class="tag">ETL Pipelines</span>
+        <span class="tag">Apache Airflow</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">MinIO</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in">
+      <div class="skill-icon">💻</div>
+      <div class="skill-cat">Programming</div>
+      <div class="skill-tags">
+        <span class="tag">Python</span>
+        <span class="tag">SQL</span>
+        <span class="tag">Scala</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Pandas</span>
+        <span class="tag">NumPy</span>
+        <span class="tag">Scikit-learn</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in">
+      <div class="skill-icon">🌐</div>
+      <div class="skill-cat">Web & Tools</div>
+      <div class="skill-tags">
+        <span class="tag">Flask</span>
+        <span class="tag">REST API</span>
+        <span class="tag">Git</span>
+        <span class="tag">Power BI</span>
+        <span class="tag">AI Web Apps</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Work</div>
+  <h2 class="section-title fade-in">Projects</h2>
+  <p class="section-sub fade-in">From medical imaging research to full-stack AI platforms — systems built to work in the real world.</p>
+  <div class="projects-grid">
+
+    <div class="project-card fade-in">
+      <span class="project-badge badge-ml">Computer Vision</span>
+      <div class="project-title">Brain Tumor Classification — IDTNet</div>
+      <p class="project-desc">Developed a custom hybrid CNN (Inception + DenseNet) for multi-class brain tumor classification from MRI images. Achieved up to 98% accuracy. Compared VGG16, DenseNet121, Inception, and Vision Transformers in a systematic architecture study.</p>
+      <div class="project-stack">
+        <span class="tag">TensorFlow</span><span class="tag">Keras</span><span class="tag">Python</span><span class="tag">Transfer Learning</span><span class="tag">CNNs</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in">
+      <span class="project-badge badge-nlp">NLP · Full-Stack</span>
+      <div class="project-title">SmartResume Analyzer</div>
+      <p class="project-desc">Dual-portal web platform for automated resume scoring and job compatibility analysis. Student portal: ATS scoring, health analysis, AI chat. HR portal: bulk upload, candidate ranking, skill and experience filtering — all NLP-powered.</p>
+      <div class="project-stack">
+        <span class="tag">Flask</span><span class="tag">spaCy</span><span class="tag">Python</span><span class="tag">ML</span><span class="tag">LLM</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in">
+      <span class="project-badge badge-etl">Data Engineering</span>
+      <div class="project-title">ETL Pipeline — Airflow & MinIO</div>
+      <p class="project-desc">Automated ETL pipeline to ingest, transform, and load structured data into PostgreSQL. Implemented data validation and schema checks for high-quality outputs; orchestrated with Apache Airflow for reliable scheduling.</p>
+      <div class="project-stack">
+        <span class="tag">Airflow</span><span class="tag">MinIO</span><span class="tag">PostgreSQL</span><span class="tag">Python</span><span class="tag">ETL</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in">
+      <span class="project-badge badge-nlp">NLP · ML</span>
+      <div class="project-title">Resume & Job Description Matching</div>
+      <p class="project-desc">ML system comparing candidate resumes against job descriptions to predict suitability. Features: resume parsing, match score generation, candidate ranking, improvement recommendations, and hiring probability prediction.</p>
+      <div class="project-stack">
+        <span class="tag">Python</span><span class="tag">Flask</span><span class="tag">spaCy</span><span class="tag">ML</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in">
+      <span class="project-badge badge-wip">In Development</span>
+      <div class="project-title">AI Learning & Productivity Agent</div>
+      <p class="project-desc">Personal AI agent that tracks learning progress, records achievements, generates personalized tasks, and acts as an intelligent mentor. Planned features: goal tracking, daily logs, progress analytics, and career roadmap generation.</p>
+      <div class="project-stack">
+        <span class="tag">AI Agents</span><span class="tag">LLM</span><span class="tag">Python</span><span class="tag">Automation</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+<section id="publications">
+  <div class="section-label">Research</div>
+  <h2 class="section-title fade-in">Publications</h2>
+  <p class="section-sub fade-in">Peer-reviewed contributions to AI and medical imaging research.</p>
+  <div class="pub-card fade-in">
+    <div class="pub-icon">📄</div>
+    <div>
+      <div class="pub-journal">SAGE Journal Publication</div>
+      <div class="pub-title">Brain Tumor Classification using Deep Learning Architectures</div>
+      <p class="pub-desc">Comparative study of CNN-based architectures — VGG16, DenseNet121, Inception, and Vision Transformers — for multi-class brain tumor classification from MRI images. Introduced IDTNet, a custom Inception-Dense hybrid, demonstrating improved accuracy and generalization through skip connections and hybrid feature extraction.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner fade-in">
+    <div class="section-label" style="text-align:center">Contact</div>
+    <h2 class="section-title">Let's Build Something</h2>
+    <p style="color:var(--muted); font-size:0.95rem;">Open to research collaborations, internships, and full-time AI/ML roles. Always happy to connect with people working on interesting problems.</p>
+    <a href="mailto:rayyankauchali77@gmail.com" class="contact-email">rayyankauchali77@gmail.com</a>
+    <div class="social-row">
+      <a href="https://linkedin.com/in/rayyankauchali" target="_blank" class="chip">LinkedIn</a>
+      <a href="https://github.com/rayyankauchali" target="_blank" class="chip">GitHub</a>
+      <a href="https://www.rayyankauchali.com" target="_blank" class="chip">Website</a>
+      <a href="tel:+919921166545" class="chip">+91 99211 66545</a>
+    </div>
+    <p style="color:var(--muted);font-size:0.78rem;margin-top:1.5rem;">📍 Pune, Maharashtra, India</p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Rayyan Kauchali · Built with care · <a href="admin.html">·</a></p>
+</footer>
+
+<script>
+  /* ── NEURAL CANVAS ── */
+  const canvas = document.getElementById('neural-canvas');
+  const ctx = canvas.getContext('2d');
+  let nodes = [], W, H;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 55; i++) {
+    nodes.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - .5) * .4,
+      vy: (Math.random() - .5) * .4,
+      r: Math.random() * 2.5 + 1.2,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // update
+    nodes.forEach(n => {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+    });
+    // edges
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        if (d < 150) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = `rgba(59,130,246,${(1 - d/150) * 0.35})`;
+          ctx.lineWidth = .8;
+          ctx.stroke();
+        }
+      }
+    }
+    // dots
+    nodes.forEach(n => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#67E8F9';
+      ctx.shadowColor = '#67E8F9';
+      ctx.shadowBlur = 6;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  /* ── FADE IN ── */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }});
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

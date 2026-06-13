@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — RK</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0A0F1E; --bg2: #0F1629; --card: #1A2240; --card2: #1E2A4A;
+      --blue: #3B82F6; --cyan: #67E8F9; --purple: #A78BFA; --green: #34D399;
+      --red: #F87171; --yellow: #FBBF24;
+      --text: #F0F4FF; --muted: #8899BB; --border: #2A3A5C;
+      --radius: 12px;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+    /* ── LOCK SCREEN ── */
+    #lock-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 1.5rem; padding: 2rem;
+    }
+    .lock-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.5rem; font-weight: 700; color: var(--cyan);
+    }
+    .lock-sub { color: var(--muted); font-size: 0.875rem; }
+    .lock-form { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 320px; }
+    input[type="password"], input[type="text"], textarea, select {
+      width: 100%; padding: .7rem 1rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
+      outline: none; transition: border-color .2s;
+    }
+    input:focus, textarea:focus { border-color: var(--blue); }
+    .btn {
+      padding: .7rem 1.4rem; border-radius: 8px; border: none;
+      font-weight: 600; font-size: .875rem; cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif; transition: all .2s;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #2563EB; }
+    .btn-danger  { background: rgba(248,113,113,.15); color: var(--red); border: 1px solid rgba(248,113,113,.3); }
+    .btn-danger:hover  { background: rgba(248,113,113,.25); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover  { border-color: var(--blue); color: var(--blue); }
+    .btn-green { background: rgba(52,211,153,.15); color: var(--green); border: 1px solid rgba(52,211,153,.3); }
+    .btn-green:hover { background: rgba(52,211,153,.25); }
+    .lock-err { color: var(--red); font-size: 0.8rem; text-align: center; display: none; }
+
+    /* ── MAIN APP ── */
+    #app { display: none; min-height: 100vh; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem; border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .header-left { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--cyan); }
+    .header-date { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: calc(100vh - 60px); }
+
+    /* ── LEFT: TO-DO ── */
+    .panel { padding: 1.8rem; border-right: 1px solid var(--border); overflow-y: auto; }
+    .panel-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1rem; margin-bottom: 1.2rem;
+      color: var(--text); display: flex; align-items: center; gap: .5rem;
+    }
+    .panel-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+
+    /* add task */
+    .add-row { display: flex; gap: .5rem; margin-bottom: 1rem; }
+    .add-row input { flex: 1; }
+
+    .filter-row { display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: .25rem .7rem; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted);
+      font-size: 0.72rem; cursor: pointer; font-family: 'Inter', sans-serif;
+      transition: all .2s;
+    }
+    .filter-btn.active, .filter-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    .task-list { display: flex; flex-direction: column; gap: .5rem; }
+    .task-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: .8rem 1rem;
+      display: flex; align-items: flex-start; gap: .75rem;
+      transition: border-color .2s;
+    }
+    .task-item:hover { border-color: var(--blue); }
+    .task-item.done { opacity: .5; }
+    .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+    .task-check {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid var(--border); background: transparent;
+      cursor: pointer; flex-shrink: 0; margin-top: .1rem;
+      transition: all .2s; appearance: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .task-check:checked { background: var(--green); border-color: var(--green); }
+    .task-meta { flex: 1; }
+    .task-text { font-size: 0.88rem; line-height: 1.4; }
+    .task-labels { display: flex; gap: .3rem; margin-top: .35rem; flex-wrap: wrap; }
+    .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; padding: .12rem .4rem;
+      border-radius: 4px;
+    }
+    .label-urgent { background: rgba(248,113,113,.2); color: var(--red); }
+    .label-learn  { background: rgba(167,139,250,.2); color: var(--purple); }
+    .label-project { background: rgba(59,130,246,.2); color: var(--blue); }
+    .label-career  { background: rgba(251,191,36,.2);  color: var(--yellow); }
+    .label-personal { background: rgba(52,211,153,.2); color: var(--green); }
+    .task-del {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: .9rem; padding: 0 .2rem;
+      transition: color .2s;
+    }
+    .task-del:hover { color: var(--red); }
+    .empty-state {
+      text-align: center; color: var(--muted); font-size: 0.85rem;
+      padding: 2rem; border: 1px dashed var(--border); border-radius: 10px;
+    }
+
+    /* tag + priority selectors */
+    .meta-row { display: flex; gap: .5rem; margin-bottom: .8rem; }
+    .meta-row select { padding: .5rem .75rem; font-size: 0.8rem; }
+
+    /* progress */
+    .progress-bar-wrap {
+      background: var(--card2); border-radius: 999px; height: 6px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .progress-bar { height: 100%; background: var(--green); border-radius: 999px; transition: width .4s; }
+    .progress-label { font-size: 0.75rem; color: var(--muted); margin-bottom: .4rem; display: flex; justify-content: space-between; }
+
+    /* ── RIGHT: AI CHAT ── */
+    .chat-panel { padding: 1.8rem; display: flex; flex-direction: column; height: calc(100vh - 60px); }
+    .chat-history {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+      gap: .75rem; margin-bottom: 1rem; padding-right: .25rem;
+    }
+    .msg { display: flex; gap: .65rem; align-items: flex-start; }
+    .msg-avatar {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; font-weight: 700;
+    }
+    .msg-avatar.ai  { background: rgba(59,130,246,.25); color: var(--blue); }
+    .msg-avatar.you { background: rgba(167,139,250,.25); color: var(--purple); }
+    .msg-bubble {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; border-top-left-radius: 4px;
+      padding: .65rem .9rem; font-size: 0.86rem; line-height: 1.55;
+      max-width: 85%;
+    }
+    .msg.you { flex-direction: row-reverse; }
+    .msg.you .msg-bubble {
+      background: rgba(59,130,246,.15); border-color: rgba(59,130,246,.3);
+      border-top-right-radius: 4px; border-top-left-radius: 12px;
+    }
+    .msg-bubble strong { color: var(--cyan); }
+    .typing { display: flex; gap: 4px; align-items: center; padding: .5rem .9rem; }
+    .typing span {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue); animation: bounce .8s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: .15s; }
+    .typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce {
+      0%,80%,100% { transform: translateY(0); }
+      40% { transform: translateY(-7px); }
+    }
+    .chat-input-row { display: flex; gap: .5rem; }
+    .chat-input-row textarea {
+      flex: 1; resize: none; height: 70px; padding: .65rem .9rem;
+      font-family: 'Inter', sans-serif; font-size: 0.875rem; line-height: 1.4;
+    }
+    .chat-input-row .btn { align-self: flex-end; padding: .65rem 1.2rem; }
+
+    .quick-prompts { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .75rem; }
+    .qp {
+      font-size: 0.72rem; padding: .25rem .65rem;
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 999px; cursor: pointer; color: var(--muted);
+      transition: all .2s; font-family: 'Inter', sans-serif;
+    }
+    .qp:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { border-right: none; border-bottom: 1px solid var(--border); }
+      .chat-panel { height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen">
+  <div class="lock-logo">RK Admin</div>
+  <div class="lock-sub">This page is private. Enter password to continue.</div>
+  <div class="lock-form">
+    <input type="password" id="pw-input" placeholder="Password" autocomplete="current-password" />
+    <div class="lock-err" id="lock-err">Incorrect password. Try again.</div>
+    <button class="btn btn-primary" onclick="unlock()">Unlock</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <header>
+    <div class="header-left">⚡ Admin Dashboard</div>
+    <div style="display:flex;gap:1rem;align-items:center">
+      <div class="header-date" id="header-date"></div>
+      <button class="btn btn-ghost" style="padding:.4rem .9rem;font-size:.78rem" onclick="lock()">Lock</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- LEFT: TO-DO -->
+    <div class="panel">
+      <div class="panel-title"><span class="dot"></span> Tasks & Goals</div>
+
+      <!-- Progress -->
+      <div class="progress-label">
+        <span>Progress today</span>
+        <span id="progress-txt">0 / 0</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+
+      <!-- Add task -->
+      <div class="meta-row">
+        <select id="new-category">
+          <option value="project">📁 Project</option>
+          <option value="learn">📚 Learn</option>
+          <option value="career">💼 Career</option>
+          <option value="urgent">🔴 Urgent</option>
+          <option value="personal">✅ Personal</option>
+        </select>
+      </div>
+      <div class="add-row">
+        <input type="text" id="new-task-input" placeholder="Add a new task…" onkeydown="if(event.key==='Enter')addTask()" />
+        <button class="btn btn-primary" onclick="addTask()">Add</button>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter(this)">All</button>
+        <button class="filter-btn" data-filter="project" onclick="setFilter(this)">📁 Project</button>
+        <button class="filter-btn" data-filter="learn" onclick="setFilter(this)">📚 Learn</button>
+        <button class="filter-btn" data-filter="career" onclick="setFilter(this)">💼 Career</button>
+        <button class="filter-btn" data-filter="urgent" onclick="setFilter(this)">🔴 Urgent</button>
+        <button class="filter-btn" data-filter="done" onclick="setFilter(this)">✅ Done</button>
+      </div>
+
+      <div class="task-list" id="task-list"></div>
+    </div>
+
+    <!-- RIGHT: AI ASSISTANT -->
+    <div class="chat-panel">
+      <div class="panel-title" style="margin-bottom:.75rem"><span class="dot" style="background:var(--purple)"></span> AI Assistant</div>
+
+      <div class="quick-prompts">
+        <div class="qp" onclick="sendQuick('What should I focus on today based on my tasks?')">🎯 Daily focus</div>
+        <div class="qp" onclick="sendQuick('Give me a study plan for this week to improve my ML skills.')">📚 Study plan</div>
+        <div class="qp" onclick="sendQuick('Review my career goals and suggest what I should do next.')">💼 Career advice</div>
+        <div class="qp" onclick="sendQuick('What are good open source AI projects I can contribute to?')">🤝 Open source</div>
+        <div class="qp" onclick="sendQuick('Help me write a cold email to a company for an AI internship.')">✉ Cold email</div>
+      </div>
+
+      <div class="chat-history" id="chat-history">
+        <div class="msg">
+          <div class="msg-avatar ai">AI</div>
+          <div class="msg-bubble">
+            Hey Rayyan 👋 I'm your private AI assistant. I know your profile — brain tumor research, SmartResume, ETL pipelines, M.Sc. in progress at MIT-WPU.<br><br>
+            I can help you plan your day, draft emails, brainstorm ideas, review your goals, or just think through problems. What's on your mind?
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="chat-input-row">
+          <textarea id="chat-input" placeholder="Ask me anything…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+          <button class="btn btn-primary" onclick="sendMsg()">Send</button>
+        </div>
+        <div style="font-size:0.7rem;color:var(--muted);margin-top:.4rem;">Shift+Enter for new line · Enter to send</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── CONFIG ── */
+  const PASSWORD = 'rayyan2027';  // ← CHANGE THIS
+
+  const SYSTEM_PROMPT = `You are Rayyan Kauchali's private AI assistant. You know everything about him:
+- Name: Rayyan Kauchali, Pune, Maharashtra, India
+- Education: M.Sc. Data Science & Big Data Analytics @ MIT-WPU (2024-2026), B.Sc. CS CGPA 8.85
+- Experience: ETL Intern at PRGX Global
+- Projects: Brain Tumor Classification (IDTNet, 98% accuracy, SAGE publication), SmartResume Analyzer, ETL Pipeline with Airflow & MinIO, Resume-JD Matching system
+- Skills: Python, TensorFlow, Keras, spaCy, Flask, Apache Spark, Trino, SQL, Scikit-learn
+- Goals: AI/ML Engineer or Data Scientist building large-scale intelligent systems
+- Interests: MLOps, Generative AI, AI Agents, Computer Vision, NLP
+Be his personal mentor, career advisor, and productivity coach. Be direct, warm, and practical. When he shares tasks or goals, give structured, actionable advice. Keep responses concise unless detail is needed.`;
+
+  /* ── AUTH ── */
+  function unlock() {
+    const pw = document.getElementById('pw-input').value;
+    if (pw === PASSWORD) {
+      sessionStorage.setItem('rk_admin', '1');
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      init();
+    } else {
+      const err = document.getElementById('lock-err');
+      err.style.display = 'block';
+      setTimeout(() => err.style.display = 'none', 2500);
+    }
+  }
+  function lock() {
+    sessionStorage.removeItem('rk_admin');
+    location.reload();
+  }
+  document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+  if (sessionStorage.getItem('rk_admin') === '1') {
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    init();
+  }
+
+  /* ── DATE ── */
+  function updateDate() {
+    document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-IN', {
+      weekday:'short', day:'numeric', month:'short', year:'numeric'
+    });
+  }
+
+  /* ── TASKS ── */
+  let tasks = JSON.parse(localStorage.getItem('rk_tasks') || '[]');
+  let currentFilter = 'all';
+
+  const categoryMap = {
+    project: { label: 'Project', cls: 'label-project' },
+    learn:   { label: 'Learn',   cls: 'label-learn' },
+    career:  { label: 'Career',  cls: 'label-career' },
+    urgent:  { label: 'Urgent',  cls: 'label-urgent' },
+    personal:{ label: 'Personal',cls: 'label-personal' },
+  };
+
+  function saveTasks() { localStorage.setItem('rk_tasks', JSON.stringify(tasks)); }
+
+  function addTask() {
+    const input = document.getElementById('new-task-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const cat = document.getElementById('new-category').value;
+    tasks.unshift({ id: Date.now(), text, cat, done: false, date: new Date().toISOString() });
+    saveTasks(); input.value = ''; renderTasks();
+  }
+
+  function toggleTask(id) {
+    tasks = tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+    saveTasks(); renderTasks();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    saveTasks(); renderTasks();
+  }
+
+  function setFilter(btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderTasks();
+  }
+
+  function renderTasks() {
+    const list = document.getElementById('task-list');
+    let filtered = tasks;
+    if (currentFilter === 'done') filtered = tasks.filter(t => t.done);
+    else if (currentFilter !== 'all') filtered = tasks.filter(t => t.cat === currentFilter && !t.done);
+    else filtered = tasks.filter(t => !t.done);
+
+    const done = tasks.filter(t => t.done).length;
+    const total = tasks.length;
+    document.getElementById('progress-txt').textContent = `${done} / ${total}`;
+    document.getElementById('progress-bar').style.width = total ? `${(done/total)*100}%` : '0%';
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state">No tasks here. ${currentFilter === 'all' ? 'Add something above ↑' : 'All clear! 🎉'}</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(t => {
+      const cat = categoryMap[t.cat] || categoryMap.personal;
+      return `<div class="task-item ${t.done ? 'done' : ''}">
+        <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" />
+        <div class="task-meta">
+          <div class="task-text">${escHtml(t.text)}</div>
+          <div class="task-labels">
+            <span class="label ${cat.cls}">${cat.label}</span>
+          </div>
+        </div>
+        <button class="task-del" onclick="deleteTask(${t.id})">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /* ── AI CHAT ── */
+  let chatHistory = [];
+
+  function addMsg(role, text) {
+    const history = document.getElementById('chat-history');
+    const isAI = role === 'assistant';
+    const div = document.createElement('div');
+    div.className = `msg ${isAI ? '' : 'you'}`;
+    div.innerHTML = `
+      <div class="msg-avatar ${isAI ? 'ai' : 'you'}">${isAI ? 'AI' : 'RK'}</div>
+      <div class="msg-bubble">${text.replace(/\n/g, '<br/>')}</div>`;
+    history.appendChild(div);
+    history.scrollTop = history.scrollHeight;
+  }
+
+  function showTyping() {
+    const history = document.getElementById('chat-history');
+    const div = document.createElement('div');
+    div.className = 'msg'; div.id = 'typing-indicator';
+    div.innerHTML = `<div class="msg-avatar ai">AI</div>
+      <div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    history.appendChild(div);
+    history.scrollTop = history.scrollHeight;
+  }
+  function hideTyping() {
+    const t = document.getElementById('typing-indicator');
+    if (t) t.remove();
+  }
+
+  async function sendMsg() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addMsg('user', escHtml(text));
+    chatHistory.push({ role: 'user', content: text });
+    showTyping();
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages: chatHistory,
+        })
+      });
+      const data = await resp.json();
+      hideTyping();
+      const reply = data.content?.map(b => b.text || '').join('') || 'Something went wrong.';
+      chatHistory.push({ role: 'assistant', content: reply });
+      addMsg('assistant', escHtml(reply));
+    } catch(e) {
+      hideTyping();
+      addMsg('assistant', '⚠ Could not reach the AI. Check your connection or API access.');
+    }
+  }
+
+  function sendQuick(text) {
+    document.getElementById('chat-input').value = text;
+    sendMsg();
+  }
+
+  /* ── INIT ── */
+  function init() {
+    updateDate();
+    renderTasks();
+  }
+</script>
+</body>
+</html>
